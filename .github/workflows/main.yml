@@ -1,4 +1,4 @@
-name: Build Redaa APK
+name: Build OrderRadar APK
 
 on:
   workflow_dispatch:
@@ -20,16 +20,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract ZIP
+      - name: Extract OrderRadar ZIP
         run: |
-          unzip -q Redaa-phone-build.zip -d extracted
+          unzip -q "orderradar-22-d-c-2026-15-00-08 (1).zip" -d extracted
+          echo "ZIP extracted successfully"
 
       - name: Setup Android SDK
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
           echo "SDKMANAGER=$SDKMANAGER" >> $GITHUB_ENV
 
-      - name: Accept Licenses
+      - name: Accept Android Licenses
         run: |
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
 
@@ -39,12 +40,13 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-      - name: Locate Gradle
+      - name: Locate Gradle Project
         run: |
           WRAPPER=$(find extracted -name gradlew -type f | head -n 1)
 
           if [ -z "$WRAPPER" ]; then
-            echo "Gradle wrapper not found"
+            echo "ERROR: gradlew not found!"
+            find extracted -maxdepth 5 -type f
             exit 1
           fi
 
@@ -73,6 +75,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Redaa-debug-apk
+          name: OrderRadar-debug-apk
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
